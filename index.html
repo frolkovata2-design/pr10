@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AR Fixed Video</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        #overlay { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; }
+        #btn { padding: 15px 40px; border-radius: 40px; background: white; border: none; font-weight: 900; letter-spacing: 1px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="overlay"><button id="btn">START</button></div>
+
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiScanning: no;" 
+             color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" 
+             vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+        
+        <a-assets>
+            <video id="vid" src="./video.mp4" loop="true" playsinline muted crossorigin="anonymous"></video>
+        </a-assets>
+
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+        <!-- Видео ВНУТРИ target entity - жёстко привязано -->
+        <a-entity mindar-image-target="targetIndex: 0">
+            <a-video src="#vid" position="0 0 0" height="1" width="1" scale="1.05 1.05 1.05"></a-video>
+        </a-entity>
+
+    </a-scene>
+
+    <script>
+        // === НИКАКОЙ ФИЗИКИ! Видео жёстко привязано к картинке ===
+        
+        const scene = document.querySelector('a-scene');
+        const v = document.getElementById('vid');
+        const target = document.querySelector('[mindar-image-target]');
+
+        // Start Logic
+        document.getElementById('btn').onclick = () => {
+            document.getElementById('overlay').style.display = 'none';
+            scene.emit('arReady');
+            v.muted = false; 
+        };
+
+        // События обнаружения
+        target.addEventListener("targetFound", () => {
+            console.log("Target found - playing video");
+            v.play();
+        });
+
+        target.addEventListener("targetLost", () => {
+            console.log("Target lost - pausing video");
+            v.pause();
+        });
+
+    </script>
+</body>
+</html>
